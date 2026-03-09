@@ -38,3 +38,5 @@ npm-debug.log*
 
 RUGD_dataset/
 checkpoints/
+
+*.pth
