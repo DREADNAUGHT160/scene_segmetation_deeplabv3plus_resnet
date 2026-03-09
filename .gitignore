@@ -1,0 +1,40 @@
+# Dependencies
+node_module/
+vendor/
+
+
+# Evniroments
+.env
+.evn.local
+.evn*.local
+
+#Build ouputs
+dist/
+build/
+*.o
+*.exe
+
+#OS files
+.DS_Store
+Thumbs.db
+
+#logs
+*.log
+npm-debug.log*
+
+#IDE/editor files
+.vscode/
+.idea/
+*.swp
+
+
+#Database file
+*.csv
+*.tsv
+*.json
+*.jsonl
+*.xml
+
+
+RUGD_dataset/
+checkpoints/
