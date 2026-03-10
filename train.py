@@ -179,6 +179,7 @@ def train_one_epoch(model, loader, criterion, optimizer,
     for step, (images, masks) in enumerate(pbar):
         images = images.to(cfg.DEVICE, non_blocking=True)
         masks  = masks.to(cfg.DEVICE,  non_blocking=True)
+        masks   = remap_mask(masks) 
         optimizer.zero_grad(set_to_none=True)
 
         # ── Mixed precision forward pass ──────────────────
@@ -230,6 +231,11 @@ class EarlyStopping:
             self.best_score = miou
             self.counter    = 0
 
+
+def remap_mask(mask):
+    for cls_id in cfg.IGNORE_CLASS_IDS:
+        mask[mask == cls_id] = cfg.IGNORE_INDEX
+    return mask
 
 # ─────────────────────────────────────────────────────────────
 # 5. MAIN TRAINING LOOP

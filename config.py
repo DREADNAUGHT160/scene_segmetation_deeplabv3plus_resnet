@@ -20,7 +20,7 @@ class Config:
     ENCODER_WEIGHTS = 'imagenet'
 
     EPOCHS = 50 
-    BATCH_SIZE = 64
+    BATCH_SIZE = 16
     NUM_WORKERS = 0
     LR = 6e-5
     WEIGHTS_DECAY = 1e-4
@@ -54,5 +54,15 @@ class Config:
         'sky', 'vehicle', 'container', 'asphalt', 'gravel', 'building', 'mulch',
         'rock-bed', 'log', 'bicycle', 'person', 'fence', 'bush', 'sign','rock', 'bridge', 'concrete'
     ]
+
+    IGNORE_CLASS_IDS = [0, 16, 18, 20, 21, 22, 23]
+
+    # CLASS_NAMES = [
+    #     'void', 'dirt', 'sand', 'grass', 'tree', 'pole', 'water',
+    #     'sky', 'vehicle', 'container', 'asphalt', 'gravel', 'building', 'mulch',
+    #     'rock-bed', 'log', 'person','bush'
+    # ]
+
+    # IGNORE_CLASSES = ['bicycle', 'fence', 'concrete', 'rock', 'bridge', 'sign']
 
 cfg = Config()

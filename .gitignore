@@ -40,3 +40,6 @@ RUGD_dataset/
 checkpoints/
 
 *.pth
+*.pt
+*.ckpt
+*.safetensors

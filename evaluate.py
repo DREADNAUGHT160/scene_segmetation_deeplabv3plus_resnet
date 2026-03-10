@@ -105,22 +105,23 @@ def compute_all_metrics(cm_matrix, class_names=cfg.CLASS_NAMES):
     """
     num_classes = cm_matrix.shape[0]
     cm          = cm_matrix.astype(np.float64)
+    valid = [i for i in range(num_classes) if i not in cfg.IGNORE_CLASS_IDS]
 
     # ── Per-class IoU ──────────────────────────────────────
     intersection = np.diag(cm)
     union        = cm.sum(axis=1) + cm.sum(axis=0) - np.diag(cm)
     iou_per_class = np.where(union > 0, intersection / union, np.nan)
-    miou          = np.nanmean(iou_per_class)
+    miou          = np.nanmean(iou_per_class[valid])
 
     # ── Frequency Weighted IoU ─────────────────────────────
     freq   = cm.sum(axis=1) / cm.sum()
-    fwiou  = np.nansum(freq * iou_per_class)
+    fwiou  = np.nansum(freq[valid] * iou_per_class[valid])
 
     # ── Pixel Accuracy ─────────────────────────────────────
     pixel_acc      = np.diag(cm).sum() / cm.sum()
     per_class_acc  = np.where(cm.sum(axis=1) > 0,
                               np.diag(cm) / cm.sum(axis=1), np.nan)
-    mean_pixel_acc = np.nanmean(per_class_acc)
+    mean_pixel_acc = np.nanmean(per_class_acc[valid])
 
     # ── Precision, Recall, F1 per class ───────────────────
     tp = np.diag(cm)
@@ -132,14 +133,14 @@ def compute_all_metrics(cm_matrix, class_names=cfg.CLASS_NAMES):
     f1        = np.where((precision + recall) > 0,
                          2 * precision * recall / (precision + recall), np.nan)
 
-    mean_precision = np.nanmean(precision)
-    mean_recall    = np.nanmean(recall)
-    mean_f1        = np.nanmean(f1)
+    mean_precision = np.nanmean(precision[valid])
+    mean_recall    = np.nanmean(recall[valid])
+    mean_f1        = np.nanmean(f1[valid])
 
     # ── Dice Coefficient ───────────────────────────────────
     dice_per_class = np.where((2 * tp + fp + fn) > 0,
                               2 * tp / (2 * tp + fp + fn), np.nan)
-    mean_dice      = np.nanmean(dice_per_class)
+    mean_dice      = np.nanmean(dice_per_class[valid])
 
     # ── Per-class summary dict ─────────────────────────────
     per_class = {}
@@ -245,6 +246,11 @@ def measure_fps(model, input_size=(1, 3, 512, 512),
     return round(fps, 2), round(ms, 2)
 
 
+def remap_mask(mask):
+    for cls_id in cfg.IGNORE_CLASS_IDS:
+        mask[mask == cls_id] = cfg.IGNORE_INDEX
+    return mask
+
 # ─────────────────────────────────────────────────────────────
 # 5. FULL VALIDATION LOOP
 # ─────────────────────────────────────────────────────────────
@@ -260,6 +266,7 @@ def validate(model, val_loader, device=cfg.DEVICE, compute_bf1=False):
         for images, masks in val_loader:
             images = images.to(device)
             masks  = masks.to(device)
+            masks = remap_mask(masks)
 
             outputs = model(images)
             preds   = outputs.argmax(dim=1)
@@ -300,7 +307,9 @@ def print_metrics(metrics):
     print("-"*55)
     print(f"  {'Class':<18} {'IoU':>6} {'F1':>6} {'Dice':>6} {'Acc':>6}")
     print("-"*55)
-    for name, m in metrics['per_class'].items():
+    for i, (name, m) in enumerate(metrics['per_class'].items()):
+        if i in cfg.IGNORE_CLASS_IDS:
+            continue
         print(f"  {name:<18} {m['iou']:>6.3f} {m['f1']:>6.3f} "
               f"{m['dice']:>6.3f} {m['acc']:>6.3f}")
     print("="*55 + "\n")

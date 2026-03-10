@@ -10,7 +10,6 @@ from config import cfg
 
 
 
-
 RUGD_COLOR_MAP = {
     (0,   0,   0)    :   0,      #void
     (108, 64,  20 )  :   1,      # dirt
@@ -38,6 +37,16 @@ RUGD_COLOR_MAP = {
     (0,   51,  102 ) :   23     # concrete
  
 }
+
+# LOOKUP_TABLE = np.zeros((256, 256, 256), dtype=np.uint8)
+
+# LOOKUP_TABLE[:] = cfg.IGNORE_INDEX
+# for(r, g, b), idx in RUGD_COLOR_MAP.items():
+#     name = cfg.CLASS_NAMES[idx] if idx < len(cfg.CLASS_NAMES) else None
+#     if name in cfg.IGNORE_CLASSES:
+#         LOOKUP_TABLE[r, g, b] = cfg.IGNORE_INDEX
+#     else:
+#         LOOKUP_TABLE[r, g, b] = idx
 
 
 # def rgb_mask_to_class(rgb_mask):
